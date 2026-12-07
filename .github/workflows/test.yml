@@ -47,6 +47,7 @@ jobs:
             ${{ runner.os }}-${{ steps.elixir.outputs.otp-version }}-${{ steps.elixir.outputs.elixir-version }}-${{ env.cache-name }}-${{ hashFiles(format('{0}{1}', github.workspace, '/mix.lock'))}}-
             ${{ runner.os }}-${{ steps.elixir.outputs.otp-version }}-${{ steps.elixir.outputs.elixir-version }}-${{ env.cache-name }}-
 
+      - run: mix archive.install hex phx_new --force
       - run: mix deps.get
       - run: mix deps.clean --unused
       - run: mix compile --warnings-as-errors
