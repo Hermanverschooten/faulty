@@ -44,8 +44,12 @@ if Code.ensure_loaded?(Plug.Conn) do
 
     * `request.host`: the `conn.host` value.
 
-    * `request.ip`: the IP address that initiated the request. It includes parsing
-    proxy headers
+    * `request.ip`: the IP address that initiated the request. This is
+    `conn.remote_ip`, unless that is a loopback or private address: then the request
+    came through a local proxy, and the last public address in `X-Forwarded-For` is
+    used. If there is another proxy with a public address in front of it, such as a
+    CDN, you get the address of that proxy. Use a library such as `remote_ip` in your
+    endpoint, before the router, to have `conn.remote_ip` set to the real client.
 
     * `request.method`: the HTTP method of the request.
 
@@ -64,6 +68,8 @@ if Code.ensure_loaded?(Plug.Conn) do
     `X-Api-Key` have their value replaced, see `Faulty.Scrubber`.
 
     """
+
+    alias Faulty.ClientIp
 
     defmacro __using__(_opts) do
       quote do
@@ -130,19 +136,7 @@ if Code.ensure_loaded?(Plug.Conn) do
     end
 
     defp remote_ip(conn = %Plug.Conn{}) do
-      remote_ip =
-        case Plug.Conn.get_req_header(conn, "x-forwarded-for") do
-          [x_forwarded_for | _] ->
-            x_forwarded_for |> String.split(",", parts: 2) |> List.first()
-
-          [] ->
-            case :inet.ntoa(conn.remote_ip) do
-              {:error, _} -> ""
-              address -> to_string(address)
-            end
-        end
-
-      String.trim(remote_ip)
+      ClientIp.resolve(conn.remote_ip, Plug.Conn.get_req_header(conn, "x-forwarded-for"))
     end
   end
 end
