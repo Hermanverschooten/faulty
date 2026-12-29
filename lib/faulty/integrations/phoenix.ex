@@ -36,7 +36,8 @@ if Code.ensure_loaded?(Plug.Conn) do
     * `live_view.view`: the LiveView module itself,
 
     * `live_view.uri`: last URI that loaded the LiveView (available when the
-    `handle_params` function is invoked).
+    `handle_params` function is invoked). Tokens and other sensitive values in it
+    are replaced, see `Faulty.Scrubber`.
 
     * `live_view.params`: the params received by the LiveView (available when the
     `handle_params` function is invoked).

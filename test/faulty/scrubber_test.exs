@@ -61,6 +61,90 @@ defmodule Faulty.ScrubberTest do
     end
   end
 
+  describe "scrub/1 on query strings" do
+    defp scrub_query(query), do: Scrubber.scrub(%{"request.query" => query})["request.query"]
+
+    test "redacts sensitive parameters and keeps the rest as it was" do
+      assert scrub_query("token=abc&page=2") == "token=[FILTERED]&page=2"
+      assert scrub_query("id=1&id=2&_csrf_token=a=b&x") == "id=1&id=2&_csrf_token=[FILTERED]&x"
+      assert scrub_query("user[password]=abc") == "user[password]=[FILTERED]"
+    end
+
+    test "recognises percent-encoded names" do
+      assert scrub_query("user%5Bpassword%5D=abc") == "user%5Bpassword%5D=[FILTERED]"
+      assert scrub_query("t%6Fken=abc") == "t%6Fken=[FILTERED]"
+    end
+
+    test "only looks at the name" do
+      assert scrub_query("q=token&page=2") == "q=token&page=2"
+      assert scrub_query("token") == "token"
+    end
+
+    test "accepts nil, empty and malformed query strings" do
+      for query <- [nil, "", "&&=&", "a[=1", "discount=100%", "a=%zz", "a=%E9", "%=1", "%E9=1"] do
+        assert scrub_query(query) == query
+      end
+
+      assert scrub_query("discount=100%&token%=a%E9") == "discount=100%&token%=[FILTERED]"
+    end
+  end
+
+  describe "scrub/1 on URLs" do
+    test "redacts the query string and fragment of the LiveView URI" do
+      uri = "https://example.com/users?token=abc&page=2#access_token=def"
+
+      assert Scrubber.scrub(%{"live_view.uri" => uri}) == %{
+               "live_view.uri" =>
+                 "https://example.com/users?token=[FILTERED]&page=2#access_token=[FILTERED]"
+             }
+    end
+
+    test "redacts the query string of the referer" do
+      context = %{"request.headers" => %{"referer" => "https://example.com/?token=abc#top"}}
+
+      assert Scrubber.scrub(context) == %{
+               "request.headers" => %{"referer" => "https://example.com/?token=[FILTERED]#top"}
+             }
+    end
+
+    test "leaves URLs without a query string alone" do
+      context = %{"live_view.uri" => "https://example.com/tokens#token"}
+
+      assert Scrubber.scrub(context) == context
+    end
+  end
+
+  describe "scrub/1 on paths" do
+    test "redacts segments that hold the value of a sensitive param" do
+      context = %{
+        "request.path" => "/password-reset/abc/edit",
+        "request.params" => %{"token" => "abc"},
+        "live_view.uri" => "https://example.com/unsubscribe/d%20f?page=2",
+        "live_view.params" => %{"token" => "d f", "page" => "2"}
+      }
+
+      assert Scrubber.scrub(context) == %{
+               "request.path" => "/password-reset/[FILTERED]/edit",
+               "request.params" => %{"token" => "[FILTERED]"},
+               "live_view.uri" => "https://example.com/unsubscribe/[FILTERED]?page=2",
+               "live_view.params" => %{"token" => "[FILTERED]", "page" => "2"}
+             }
+    end
+
+    test "only redacts whole segments and ignores empty values" do
+      context = %{"request.path" => "//abcdef/100%", "request.params" => %{"token" => "abc"}}
+      assert Scrubber.scrub(context)["request.path"] == "//abcdef/100%"
+
+      context = %{"request.path" => "/users/", "request.params" => %{"token" => ""}}
+      assert Scrubber.scrub(context)["request.path"] == "/users/"
+    end
+
+    test "copes with missing params" do
+      assert Scrubber.scrub(%{"request.path" => "/users", "request.params" => nil}) ==
+               %{"request.path" => "/users", "request.params" => nil}
+    end
+  end
+
   describe "Faulty.report/3" do
     defmodule CapturingFilter do
       @behaviour Faulty.Filter
