@@ -25,11 +25,13 @@ defmodule Faulty.Scrubber do
   value of a sensitive param in `request.params` or `live_view.params`. For a route
   such as `/password-reset/:token` that gives `/password-reset/[FILTERED]`.
 
-  A secret in a path is not recognised, and is up to your own `Faulty.Filter`, when:
+  A secret in a URL is not recognised, and is up to your own `Faulty.Filter`, when:
 
-  * the route gives it a name that is not sensitive, such as `:id`,
-  * the error is raised before the router has matched the route,
-  * it is in the path of the `referer`.
+  * it is in the path and the route gives it a name that is not sensitive, such as `:id`,
+  * it is in the path and the error is raised before the router has matched the route,
+  * it is in the path of the `referer`,
+  * it is in a URL that is itself the value of a parameter, such as
+    `return_to=%2Freset%3Ftoken%3Dabc`. The same goes for that value in the params.
 
   ## Configuration
 
