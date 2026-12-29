@@ -2,6 +2,12 @@
 
 All notable changes will be recorded in this filed.
 
+## Unreleased
+
+### Fixed
+
+- Tokens and other sensitive values are now also scrubbed from URLs in the error context: query parameters in `request.query`, `live_view.uri` and the `referer` header, and path params such as `/password-reset/:token` in `request.path` and `live_view.uri`. Before, only the matching `request.params` or `live_view.params` value was replaced. See `Faulty.Scrubber` for what is not recognised.
+
 ## [v0.2.0](https://github.com/Hermanverschooten/faulty/compare/v0.1.10...v0.2.0) (2026-09-26)
 
 ### Added

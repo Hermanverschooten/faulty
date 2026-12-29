@@ -49,9 +49,11 @@ if Code.ensure_loaded?(Plug.Conn) do
 
     * `request.method`: the HTTP method of the request.
 
-    * `request.path`: the path of the request.
+    * `request.path`: the path of the request. Path params with a sensitive name
+    have their value replaced, see `Faulty.Scrubber`.
 
-    * `request.query`: the query string of the request.
+    * `request.query`: the query string of the request. Parameters with a sensitive
+    name have their value replaced, see `Faulty.Scrubber`.
 
     * `request.params`: parsed params of the request (only available if they have
     been fetched and parsed as part of the Plug pipeline).
