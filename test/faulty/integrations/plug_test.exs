@@ -75,7 +75,11 @@ defmodule Faulty.Integrations.PlugTest do
     test "skips what is not an address" do
       assert request_ip({127, 0, 0, 1}, ["198.51.100.1, unknown, "]) == "198.51.100.1"
       assert request_ip({127, 0, 0, 1}, ["unknown", "", <<255>>]) == "127.0.0.1"
-      assert request_ip({:local, "/run/app.sock"}) == ""
+    end
+
+    test "is unknown on a Unix socket without a usable header" do
+      assert request_ip({:local, "/run/app.sock"}) == "unknown"
+      assert request_ip({:local, "/run/app.sock"}, ["junk"]) == "unknown"
     end
   end
 end

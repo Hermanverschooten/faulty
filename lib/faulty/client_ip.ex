@@ -44,7 +44,7 @@ defmodule Faulty.ClientIp do
 
   defp format(ip) do
     case :inet.ntoa(ip) do
-      {:error, _reason} -> ""
+      {:error, _reason} -> "unknown"
       address -> to_string(address)
     end
   end

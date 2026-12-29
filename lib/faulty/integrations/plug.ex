@@ -50,6 +50,7 @@ if Code.ensure_loaded?(Plug.Conn) do
     used. If there is another proxy with a public address in front of it, such as a
     CDN, you get the address of that proxy. Use a library such as `remote_ip` in your
     endpoint, before the router, to have `conn.remote_ip` set to the real client.
+    It is `"unknown"` when there is no address, which can happen on a Unix socket.
 
     * `request.method`: the HTTP method of the request.
 

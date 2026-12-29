@@ -7,7 +7,7 @@ All notable changes will be recorded in this filed.
 ### Fixed
 
 - Tokens and other sensitive values are now also scrubbed from URLs in the error context: query parameters in `request.query`, `live_view.uri` and the `referer` header, and path params such as `/password-reset/:token` in `request.path` and `live_view.uri`. Before, only the matching `request.params` or `live_view.params` value was replaced. See `Faulty.Scrubber` for what is not recognised.
-- `request.ip` can no longer be made up by the client. It was the first address in `X-Forwarded-For`, whoever sent it. The header is now only used when `conn.remote_ip` is a loopback or private address, and the last public address in it is taken. A `conn.remote_ip` that was set by a library such as `remote_ip` is respected. Behind a CDN you need such a library to see the client instead of the CDN.
+- `request.ip` can no longer be made up by the client. It was the first address in `X-Forwarded-For`, whoever sent it. The header is now only used when `conn.remote_ip` is a loopback or private address, and the last public address in it is taken. A `conn.remote_ip` that was set by a library such as `remote_ip` is respected. Behind a CDN you need such a library to see the client instead of the CDN. When there is no address at all, on a Unix socket, it is `"unknown"` instead of an empty string.
 
 ## [v0.2.0](https://github.com/Hermanverschooten/faulty/compare/v0.1.10...v0.2.0) (2026-09-26)
 
